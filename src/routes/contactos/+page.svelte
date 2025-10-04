@@ -13,7 +13,7 @@
 		TableRow
 	} from '$lib/components/ui/table';
 	import { Badge } from '$lib/components/ui/badge';
-	import { exportContactosToCSV } from '$lib/utils/exportUtils';
+
 	import type { StatusContacto } from '@prisma/client';
 
 	const { data } = $props();
@@ -57,7 +57,7 @@
 	}
 
 	function handleExport() {
-		exportContactosToCSV(contactos);
+		//exportContactosToCSV(contactos);
 	}
 </script>
 

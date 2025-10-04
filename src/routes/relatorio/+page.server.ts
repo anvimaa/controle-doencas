@@ -1,20 +1,26 @@
-import { getDashboardData } from '$lib/services/dashboardService';
-import { getCasosPorBairro } from '$lib/services/casosService';
+import { getCasos } from '$lib/services/casosService';
+import { getBairros } from '$lib/services/bairrosService';
+import { getContactos } from '$lib/services/contactosService';
 
 export async function load() {
     try {
-        const dashboardData = await getDashboardData();
-        const casosPorBairro = await getCasosPorBairro();
+        const [casos, bairros, contactos] = await Promise.all([
+            getCasos(),
+            getBairros(),
+            getContactos()
+        ]);
 
         return {
-            dashboardData,
-            casosPorBairro
+            casos,
+            bairros,
+            contactos
         };
     } catch (error) {
-        console.error('Erro ao carregar dados do relatório:', error);
+        console.error('Error loading report data:', error);
         return {
-            dashboardData: null,
-            casosPorBairro: []
+            casos: [],
+            bairros: [],
+            contactos: []
         };
     }
 }

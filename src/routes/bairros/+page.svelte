@@ -12,7 +12,6 @@
 		TableHeader,
 		TableRow
 	} from '$lib/components/ui/table';
-	import { exportBairrosToCSV } from '$lib/utils/exportUtils';
 
 	const { data } = $props();
 	const bairros = data.bairros;
@@ -29,7 +28,7 @@
 	}
 
 	function handleExport() {
-		exportBairrosToCSV(bairros);
+		//exportBairrosToCSV(bairros);
 	}
 </script>
 

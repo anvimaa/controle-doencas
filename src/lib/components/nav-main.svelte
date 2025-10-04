@@ -16,9 +16,10 @@
 				<Sidebar.MenuButton
 					class="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
 					tooltipContent="Quick create"
+					onclick={() => goto('/casos/novo')}
 				>
 					<CirclePlusFilledIcon />
-					<span>Quick Create</span>
+					<span>Novo Caso</span>
 				</Sidebar.MenuButton>
 				<Button
 					size="icon"

@@ -50,22 +50,32 @@ export async function getDashboardData(): Promise<DashboardData> {
         where: { status: StatusContacto.descartado }
     });
 
-    // Casos por bairro
-    const bairrosComCasos = await prisma.bairro.findMany({
+    // Casos por bairro - corrigido para contar corretamente por status
+    const bairros = await prisma.bairro.findMany({
         include: {
-            _count: {
-                select: { casos: true }
+            casos: {
+                select: {
+                    status: true
+                }
             }
         }
     });
 
-    const casosPorBairro = bairrosComCasos.map(bairro => ({
-        bairro: bairro.nome,
-        ativo: bairro._count.casos,
-        curado: bairro._count.casos,
-        obito: bairro._count.casos,
-        total: bairro._count.casos
-    }));
+    const casosPorBairro = bairros.map(bairro => {
+        const casos = bairro.casos;
+        const ativo = casos.filter(caso => caso.status === Status.ativo).length;
+        const curado = casos.filter(caso => caso.status === Status.curado).length;
+        const obito = casos.filter(caso => caso.status === Status.obito).length;
+        const total = casos.length;
+
+        return {
+            bairro: bairro.nome,
+            ativo,
+            curado,
+            obito,
+            total
+        };
+    });
 
     return {
         totalCasos,

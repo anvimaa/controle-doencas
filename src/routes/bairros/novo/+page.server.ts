@@ -21,7 +21,7 @@ export const actions = {
             await createBairro(bairroData);
 
             // Redirecionar para a lista de bairros após criação
-            throw redirect(303, '/bairros');
+            return { success: true }
         } catch (error) {
             console.error('Erro ao criar bairro:', error);
             return fail(500, { error: 'Erro ao criar bairro' });

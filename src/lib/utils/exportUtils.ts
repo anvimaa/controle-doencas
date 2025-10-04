@@ -1,73 +1,122 @@
-export function downloadCSV(data: any[], filename: string) {
-    if (!data.length) {
-        console.warn('Nenhum dado para exportar');
-        return;
+import * as XLSX from 'xlsx';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+export interface ExportColumn {
+    header: string;
+    key: string;
+    width?: number;
+}
+
+/**
+ * Export data to Excel file
+ * @param data Array of data objects to export
+ * @param columns Column definitions
+ * @param fileName Name of the file (without extension)
+ * @param sheetName Name of the worksheet
+ */
+export function exportToExcel<T>(
+    data: T[],
+    columns: ExportColumn[],
+    fileName: string,
+    sheetName: string = 'Sheet1'
+): void {
+    try {
+        // Create worksheet
+        const worksheet = XLSX.utils.json_to_sheet(data);
+
+        // Set column widths
+        const colWidths = columns.map(col => ({
+            wch: col.width || Math.max(col.header.length, 15)
+        }));
+
+        worksheet['!cols'] = colWidths;
+
+        // Create workbook
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+
+        // Export file
+        XLSX.writeFile(workbook, `${fileName}.xlsx`);
+    } catch (error) {
+        console.error('Error exporting to Excel:', error);
+        throw new Error('Failed to export to Excel');
     }
+}
 
-    // Obter cabeçalhos das colunas
-    const headers = Object.keys(data[0]);
+/**
+ * Export data to PDF file
+ * @param data Array of data objects to export
+ * @param columns Column definitions
+ * @param fileName Name of the file (without extension)
+ * @param title Title of the report
+ */
+export function exportToPDF<T>(
+    data: T[],
+    columns: ExportColumn[],
+    fileName: string,
+    title: string = 'Relatório'
+): void {
+    try {
+        // Create PDF document
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4'
+        });
 
-    // Criar linhas CSV
-    const csvContent = [
-        headers.join(','),
-        ...data.map(row =>
-            headers.map(header => {
-                const value = row[header];
-                // Tratar valores que podem conter vírgulas ou aspas
-                if (typeof value === 'string') {
-                    return `"${value.replace(/"/g, '""')}"`;
+        // Add title
+        doc.setFontSize(18);
+        doc.text(title, doc.internal.pageSize.width / 2, 15, { align: 'center' });
+
+        // Prepare data for table
+        const headers = columns.map(col => col.header);
+        const rows = data.map(item =>
+            columns.map(col => {
+                const value = (item as any)[col.key];
+                // Format dates
+                if (value instanceof Date) {
+                    return value.toLocaleDateString();
                 }
-                return value;
-            }).join(',')
-        )
-    ].join('\n');
+                return value ?? '';
+            })
+        );
 
-    // Criar e baixar o arquivo
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${filename}.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
+        // Add table
+        autoTable(doc, {
+            head: [headers],
+            body: rows,
+            startY: 25,
+            styles: {
+                fontSize: 8,
+                cellPadding: 2
+            },
+            headStyles: {
+                fillColor: [22, 160, 133],
+                textColor: 255
+            },
+            alternateRowStyles: {
+                fillColor: [240, 240, 240]
+            }
+        });
 
-export function exportBairrosToCSV(bairros: any[]) {
-    const data = bairros.map(bairro => ({
-        id: bairro.id,
-        nome: bairro.nome,
-        populacao: bairro.populacao || ''
-    }));
+        // Add page numbers
+        const pageCount = (doc as any).getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+            doc.setPage(i);
+            doc.setFontSize(10);
+            doc.text(
+                `Página ${i} de ${pageCount}`,
+                doc.internal.pageSize.width / 2,
+                doc.internal.pageSize.height - 10,
+                { align: 'center' }
+            );
+        }
 
-    downloadCSV(data, 'bairros');
-}
-
-export function exportCasosToCSV(casos: any[]) {
-    const data = casos.map(caso => ({
-        id: caso.id,
-        nome: caso.nome,
-        telefone: caso.telefone || '',
-        bairro: caso.bairro?.nome || '',
-        dataNotificacao: new Date(caso.dataNotificacao).toLocaleDateString(),
-        status: caso.status,
-        observacoes: caso.observacoes || ''
-    }));
-
-    downloadCSV(data, 'casos');
-}
-
-export function exportContactosToCSV(contactos: any[]) {
-    const data = contactos.map(contacto => ({
-        id: contacto.id,
-        nome: contacto.nome,
-        telefone: contacto.telefone || '',
-        caso: contacto.caso?.nome || '',
-        bairro: contacto.caso?.bairro?.nome || '',
-        dataRegisto: new Date(contacto.dataRegisto).toLocaleDateString(),
-        status: contacto.status
-    }));
-
-    downloadCSV(data, 'contactos');
+        // Save file
+        doc.save(`${fileName}.pdf`);
+    } catch (error) {
+        console.error('Error exporting to PDF:', error);
+        throw new Error('Failed to export to PDF');
+    }
 }

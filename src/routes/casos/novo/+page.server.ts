@@ -49,7 +49,7 @@ export const actions = {
             await createCaso(casoData);
 
             // Redirecionar para a lista de casos após criação
-            throw redirect(303, '/casos');
+            return { success: true }
         } catch (error) {
             console.error('Erro ao criar caso:', error);
             return fail(500, { error: 'Erro ao criar caso' });

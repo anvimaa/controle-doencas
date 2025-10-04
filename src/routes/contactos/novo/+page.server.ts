@@ -47,7 +47,7 @@ export const actions = {
             await createContacto(contactoData);
 
             // Redirecionar para a lista de contactos após criação
-            throw redirect(303, '/contactos');
+            return { success: true }
         } catch (error) {
             console.error('Erro ao criar contacto:', error);
             return fail(500, { error: 'Erro ao criar contacto' });

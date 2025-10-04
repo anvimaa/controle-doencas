@@ -7,6 +7,7 @@
 	// Dados do dashboard
 	const { data } = $props();
 	const dashboardData = data.dashboardData;
+	const casosPorBairro = data.casosPorBairro;
 </script>
 
 <div class="space-y-6">
@@ -95,9 +96,36 @@
 				<CasosPorBairroChart chartData={dashboardData.casosPorBairro} />
 			</CardContent>
 		</Card>
+
+		<!-- Tabela de casos por bairro -->
+		<Card>
+			<CardHeader>
+				<CardTitle>Detalhamento por Bairro</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<div class="space-y-4">
+					{#each casosPorBairro as bairro}
+						<div class="flex items-center justify-between">
+							<span>{bairro.nome}</span>
+							<div class="flex items-center">
+								<span class="mr-2">{bairro._count.casos}</span>
+								<div class="h-2.5 w-32 rounded-full bg-gray-200">
+									<div
+										class="h-2.5 rounded-full bg-blue-600"
+										style={`width: ${dashboardData.totalCasos > 0 ? (bairro._count.casos / dashboardData.totalCasos) * 100 : 0}%`}
+									></div>
+								</div>
+							</div>
+						</div>
+					{:else}
+						<p>Nenhum caso registrado por bairro.</p>
+					{/each}
+				</div>
+			</CardContent>
+		</Card>
 	{:else}
 		<div class="py-10 text-center">
-			<p>Erro ao carregar os dados do dashboard.</p>
+			<p>Erro ao carregar os dados do relatório.</p>
 		</div>
 	{/if}
 </div>

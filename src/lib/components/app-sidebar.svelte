@@ -35,11 +35,16 @@
 				title: 'Contactos',
 				url: '/contactos',
 				icon: UsersIcon
+			},
+			{
+				title: 'Relatórios',
+				url: '/relatorio',
+				icon: ChartBarIcon
 			}
 		],
 		navSecondary: [
 			{
-				title: 'Relatórios',
+				title: 'Configurações',
 				url: '#',
 				icon: ChartBarIcon
 			}

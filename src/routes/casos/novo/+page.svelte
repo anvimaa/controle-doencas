@@ -14,6 +14,7 @@
 	const bairros = data.bairros;
 
 	let errorMessage = $state('');
+	let successMessage = $state('');
 
 	function handleCancel() {
 		goto('/casos');
@@ -36,12 +37,18 @@
 				</div>
 			{/if}
 
+			{#if successMessage}
+				<div class="rounded border border-green-400 bg-green-100 px-4 py-3 text-green-700">
+					{successMessage}
+				</div>
+			{/if}
+
 			<form
 				method="POST"
 				use:enhance={() => {
 					return async ({ result }) => {
 						if (result.type === 'success') {
-							goto('/casos');
+							successMessage = 'Caso registrado com sucesso';
 						} else if (result.type === 'failure') {
 							errorMessage = (result.data?.error as string) || 'Erro ao registrar caso';
 						}
