@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  //output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Bairro {
+  id        Int    @id @default(autoincrement())
+  nome      String
+  populacao Int? // opcional, para cálculo de incidência
+
+  casos Caso[]
+}
+
+model Caso {
+  id              Int      @id @default(autoincrement())
+  dataNotificacao DateTime @default(now())
+  status          Status
+  nome            String
+  telefone        String?
+  observacoes     String?
+
+  bairro   Bairro @relation(fields: [bairroId], references: [id])
+  bairroId Int
+
+  contactos Contacto[]
+}
+
+model Contacto {
+  id          Int            @id @default(autoincrement())
+  dataRegisto DateTime       @default(now())
+  status      StatusContacto
+
+  caso   Caso @relation(fields: [casoId], references: [id])
+  casoId Int
+}
+
+enum Status {
+  ativo
+  curado
+  obito
+}
+
+enum StatusContacto {
+  monitoramento
+  confirmado
+  descartado
+}
