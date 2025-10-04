@@ -14,8 +14,8 @@ Gerenciar casos de doenças (ex.: cólera), permitindo registrar, atualizar e vi
 * Número de curados
 * Número de óbitos
 * Número de contactos diretos
-
-### Estrutura de dados
+ 
+### Estrutura de dados ..
 
 * **Bairro**
   * id, nome, população
