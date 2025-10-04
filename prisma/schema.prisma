@@ -40,6 +40,8 @@ model Contacto {
   id          Int            @id @default(autoincrement())
   dataRegisto DateTime       @default(now())
   status      StatusContacto
+  nome        String
+  telefone    String?
 
   caso   Caso @relation(fields: [casoId], references: [id])
   casoId Int
