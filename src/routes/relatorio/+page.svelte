@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { exportToExcel, exportToPDF, type ExportColumn } from '$lib/utils/exportUtils';
-	import type { Caso, Bairro, Contacto } from '@prisma/client';
+	import type { Caso, Bairro, Contacto, Status } from '@prisma/client';
 	import { Button } from '$lib/components/ui/button';
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Tabs, TabsContent, TabsList, TabsTrigger } from '$lib/components/ui/tabs';
@@ -10,12 +10,26 @@
 	let { data } = $props();
 
 	let casos: (Caso & { bairro: Bairro })[] = $state([]);
-	let bairros: Bairro[] = $state([]);
+	let bairros: (Bairro & { casos: { status: Status }[] })[] = $state([]);
 	let contactos: (Contacto & { caso: Caso & { bairro: Bairro } })[] = $state([]);
 
 	casos = data.casos || [];
 	bairros = data.bairros || [];
 	contactos = data.contactos || [];
+
+	const bairrosData = $derived(
+		bairros.map((b, i) => {
+			return {
+				id: ++i,
+				nome: b.nome,
+				populacao: b.populacao,
+				total: b.casos.length,
+				ativo: b.casos.filter((b) => b.status === 'ativo').length,
+				curado: b.casos.filter((b) => b.status === 'curado').length,
+				obito: b.casos.filter((b) => b.status === 'obito').length
+			};
+		})
+	);
 
 	// Export cases to Excel
 	function exportCasosToExcel() {
@@ -46,26 +60,34 @@
 		exportToPDF(casos, columns, 'relatorio-casos', 'Relatório de Casos');
 	}
 
-	// Export neighborhoods to Excel
+	// Export bairro to Excel
 	function exportBairrosToExcel() {
 		const columns: ExportColumn[] = [
-			{ header: 'ID', key: 'id', width: 10 },
+			{ header: 'N/ORD', key: 'id', width: 10 },
 			{ header: 'Nome', key: 'nome', width: 30 },
-			{ header: 'População', key: 'populacao', width: 15 }
+			{ header: 'População', key: 'populacao', width: 15 },
+			{ header: 'Activos', key: 'ativo', width: 15 },
+			{ header: 'Recuperados', key: 'curado', width: 15 },
+			{ header: 'Obitos', key: 'obito', width: 15 },
+			{ header: 'Total de Casos', key: 'total', width: 15 }
 		];
 
-		exportToExcel(bairros, columns, 'relatorio-bairros', 'Bairros');
+		exportToExcel(bairrosData, columns, 'relatorio-bairros', 'Bairros');
 	}
 
-	// Export neighborhoods to PDF
+	// Export bairro to PDF
 	function exportBairrosToPDF() {
 		const columns: ExportColumn[] = [
-			{ header: 'ID', key: 'id' },
-			{ header: 'Nome', key: 'nome' },
-			{ header: 'População', key: 'populacao' }
+			{ header: 'N/ORD', key: 'id', width: 10 },
+			{ header: 'Nome', key: 'nome', width: 30 },
+			{ header: 'População', key: 'populacao', width: 15 },
+			{ header: 'Activos', key: 'ativo', width: 15 },
+			{ header: 'Recuperados', key: 'curado', width: 15 },
+			{ header: 'Obitos', key: 'obito', width: 15 },
+			{ header: 'Total de Casos', key: 'total', width: 15 }
 		];
 
-		exportToPDF(bairros, columns, 'relatorio-bairros', 'Relatório de Bairros');
+		exportToPDF(bairrosData, columns, 'relatorio-bairros', 'Relatório de Bairros');
 	}
 
 	// Export contacts to Excel
@@ -192,20 +214,33 @@
 								<div class="overflow-x-auto">
 									<table class="w-full">
 										<thead>
-											<tr class="border-b">
-												<th class="px-4 py-2 text-left">ID</th>
-												<th class="px-4 py-2 text-left">Nome</th>
-												<th class="px-4 py-2 text-left">População</th>
+											<tr>
+												<th rowspan={2} class="border border-gray-300">N/ORD</th>
+												<th rowspan={2} class="border border-gray-300">Nome</th>
+												<th rowspan={2} class="border border-gray-300">População</th>
+												<th class="border border-gray-300 text-center" colspan={4}>
+													Resumo de Casos
+												</th>
+											</tr>
+											<tr>
+												<th class="border border-gray-300 text-center">Ativo</th>
+												<th class="border border-gray-300 text-center">Recuperados</th>
+												<th class="border border-gray-300 text-center">Obitos</th>
+												<th class="border border-gray-300 text-center">Total</th>
 											</tr>
 										</thead>
 										<tbody>
-											{#each bairros as bairro}
+											{#each bairrosData as bairro}
 												<tr class="border-b hover:bg-muted">
 													<td class="px-4 py-2">{bairro.id}</td>
 													<td class="px-4 py-2">{bairro.nome}</td>
 													<td class="px-4 py-2">
 														{bairro.populacao ? bairro.populacao.toLocaleString() : '-'}
 													</td>
+													<td class="px-4 py-2">{bairro.ativo}</td>
+													<td class="px-4 py-2">{bairro.curado}</td>
+													<td class="px-4 py-2">{bairro.obito}</td>
+													<td class="px-4 py-2">{bairro.total}</td>
 												</tr>
 											{/each}
 										</tbody>
@@ -297,7 +332,6 @@
 		text-align: left;
 		padding: 8px;
 	}
-
 	tr:nth-child(even) {
 		background-color: #f8f9fa;
 	}

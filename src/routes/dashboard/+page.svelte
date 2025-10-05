@@ -104,15 +104,44 @@
 			<CardContent>
 				<div class="space-y-4">
 					{#each casosPorBairro as bairro}
-						<div class="flex items-center justify-between">
+						<div class="flex items-center justify-between border border-gray-300 p-2">
 							<span>{bairro.nome}</span>
-							<div class="flex items-center">
-								<span class="mr-2">{bairro._count.casos}</span>
-								<div class="h-2.5 w-32 rounded-full bg-gray-200">
-									<div
-										class="h-2.5 rounded-full bg-blue-600"
-										style={`width: ${dashboardData.totalCasos > 0 ? (bairro._count.casos / dashboardData.totalCasos) * 100 : 0}%`}
-									></div>
+							<div class="grid grid-cols-4 gap-4">
+								<div class="flex flex-col items-center">
+									<span class="mr-2">Activos: {bairro.ativo}</span>
+									<div class="h-2.5 w-32 rounded-full bg-gray-200">
+										<div
+											class="h-2.5 rounded-full bg-orange-600"
+											style={`width: ${dashboardData.casosAtivos > 0 ? (bairro.ativo / dashboardData.casosAtivos) * 100 : 0}%`}
+										></div>
+									</div>
+								</div>
+								<div class="flex flex-col items-center">
+									<span class="mr-2">Recuperados: {bairro.curado}</span>
+									<div class="h-2.5 w-32 rounded-full bg-gray-200">
+										<div
+											class="h-2.5 rounded-full bg-green-600"
+											style={`width: ${dashboardData.casosCurados > 0 ? (bairro.curado / dashboardData.casosCurados) * 100 : 0}%`}
+										></div>
+									</div>
+								</div>
+								<div class="flex flex-col items-center">
+									<span class="mr-2">Obitos: {bairro.obito}</span>
+									<div class="h-2.5 w-32 rounded-full bg-gray-200">
+										<div
+											class="h-2.5 rounded-full bg-red-600"
+											style={`width: ${dashboardData.casosObitos > 0 ? (bairro.obito / dashboardData.casosObitos) * 100 : 0}%`}
+										></div>
+									</div>
+								</div>
+								<div class="flex flex-col items-center">
+									<span class="mr-2">Total: {bairro.total}</span>
+									<div class="h-2.5 w-32 rounded-full bg-gray-200">
+										<div
+											class="h-2.5 rounded-full bg-blue-600"
+											style={`width: ${dashboardData.totalCasos > 0 ? (bairro.total / dashboardData.totalCasos) * 100 : 0}%`}
+										></div>
+									</div>
 								</div>
 							</div>
 						</div>

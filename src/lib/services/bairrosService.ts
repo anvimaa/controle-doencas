@@ -9,7 +9,15 @@ export interface Bairro {
 }
 
 export async function getBairros() {
-    return await prisma.bairro.findMany();
+    return await prisma.bairro.findMany({
+        include: {
+            casos: {
+                select: {
+                    status: true
+                }
+            }
+        }
+    });
 }
 
 export async function getBairroById(id: number) {

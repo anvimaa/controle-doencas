@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { Genero, PrismaClient } from '@prisma/client';
 import { Status } from '@prisma/client';
 
 const prisma = new PrismaClient();
@@ -7,6 +7,7 @@ export interface Caso {
     id: number;
     dataNotificacao: Date;
     status: Status;
+    genero: Genero;
     nome: string;
     telefone: string | null;
     observacoes: string | null;
@@ -17,7 +18,8 @@ export async function getCasos() {
     return await prisma.caso.findMany({
         include: {
             bairro: true
-        }
+        },
+        orderBy: { dataNotificacao: 'desc' }
     });
 }
 
@@ -74,13 +76,28 @@ export async function getCasosPorStatus(status: Status) {
 }
 
 export async function getCasosPorBairro() {
-    return await prisma.bairro.findMany({
+    const casos = await prisma.bairro.findMany({
         include: {
             _count: {
                 select: { casos: true }
-            }
+            },
+            casos: { select: { status: true } }
         }
     });
+
+    const bairrosData = casos.map((b, i) => {
+        return {
+            id: ++i,
+            nome: b.nome,
+            populacao: b.populacao,
+            total: b.casos.length,
+            ativo: b.casos.filter((b) => b.status === 'ativo').length,
+            curado: b.casos.filter((b) => b.status === 'curado').length,
+            obito: b.casos.filter((b) => b.status === 'obito').length
+        };
+    })
+
+    return bairrosData
 }
 
 export async function getCasosHoje() {

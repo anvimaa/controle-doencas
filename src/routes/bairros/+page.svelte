@@ -12,6 +12,7 @@
 		TableHeader,
 		TableRow
 	} from '$lib/components/ui/table';
+	import { Status } from '@prisma/client';
 
 	const { data } = $props();
 	const bairros = data.bairros;
@@ -62,16 +63,33 @@
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead>Nome</TableHead>
-							<TableHead>População</TableHead>
-							<TableHead class="text-right">Ações</TableHead>
+							<TableHead rowspan={2} class="border border-gray-300">Nome</TableHead>
+							<TableHead rowspan={2} class="border border-gray-300">População</TableHead>
+							<TableHead class="border border-gray-300 text-center" colspan={4}>
+								Resumo de Casos
+							</TableHead>
+							<TableHead class="border border-gray-300 text-right" rowspan={2}>Ações</TableHead>
+						</TableRow>
+						<TableRow>
+							<TableHead class="border border-gray-300 text-center">Total</TableHead>
+							<TableHead class="border border-gray-300 text-center">Ativo</TableHead>
+							<TableHead class="border border-gray-300 text-center">Recuperados</TableHead>
+							<TableHead class="border border-gray-300 text-center">Obitos</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{#each bairros as bairro}
+							{@const total = bairro.casos.length}
+							{@const ativo = bairro.casos.filter((caso) => caso.status === Status.ativo).length}
+							{@const curado = bairro.casos.filter((caso) => caso.status === Status.curado).length}
+							{@const obito = bairro.casos.filter((caso) => caso.status === Status.obito).length}
 							<TableRow>
 								<TableCell>{bairro.nome}</TableCell>
 								<TableCell>{bairro.populacao ?? 'Não informada'}</TableCell>
+								<TableCell class="text-center">{total}</TableCell>
+								<TableCell class="text-center">{ativo}</TableCell>
+								<TableCell class="text-center">{curado}</TableCell>
+								<TableCell class="text-center">{obito}</TableCell>
 								<TableCell class="text-right">
 									<div class="flex justify-end space-x-2">
 										<Button variant="outline" size="sm" onclick={() => handleEdit(bairro.id)}

@@ -90,7 +90,9 @@
 				<Table>
 					<TableHeader>
 						<TableRow>
+							<TableHead>N/ORD</TableHead>
 							<TableHead>Nome</TableHead>
+							<TableHead>Genero</TableHead>
 							<TableHead>Bairro</TableHead>
 							<TableHead>Data Notificação</TableHead>
 							<TableHead>Status</TableHead>
@@ -98,9 +100,12 @@
 						</TableRow>
 					</TableHeader>
 					<TableBody>
-						{#each casos as caso}
+						{#each casos as caso, i}
+							{@const ord = i + 1}
 							<TableRow>
+								<TableCell>{ord}</TableCell>
 								<TableCell>{caso.nome}</TableCell>
+								<TableCell>{caso.genero}</TableCell>
 								<TableCell>{caso.bairro?.nome || 'N/A'}</TableCell>
 								<TableCell>{new Date(caso.dataNotificacao).toLocaleDateString()}</TableCell>
 								<TableCell>

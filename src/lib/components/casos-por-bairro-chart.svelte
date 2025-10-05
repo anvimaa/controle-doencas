@@ -39,9 +39,11 @@
 			<BarChart
 				bind:context
 				data={chartData}
-				xScale={scaleBand().padding(0.25)}
+				xScale={scaleBand().padding(0.4)}
 				x="bairro"
 				axis="x"
+				yDomain={[0, null]}
+				yNice={4}
 				series={[
 					{ key: 'total', label: 'Total', color: chartConfig.total.color },
 					{ key: 'ativo', label: 'Ativo', color: chartConfig.ativo.color },
@@ -64,7 +66,8 @@
 							height: { type: 'tween', duration: 500, easing: cubicInOut }
 						}
 					},
-					highlight: { area: { fill: 'none' } }
+					highlight: { area: { fill: 'none' } },
+					yAxis: { format: 'metric' }
 				}}
 			>
 				{#snippet tooltip()}

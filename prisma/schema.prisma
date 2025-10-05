@@ -28,6 +28,7 @@ model Caso {
   status          Status
   nome            String
   telefone        String?
+  genero          Genero?  @default(masculino)
   observacoes     String?
 
   bairro   Bairro @relation(fields: [bairroId], references: [id])
@@ -51,6 +52,11 @@ enum Status {
   ativo
   curado
   obito
+}
+
+enum Genero {
+  masculino
+  femenino
 }
 
 enum StatusContacto {

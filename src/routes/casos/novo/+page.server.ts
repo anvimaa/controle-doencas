@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { getBairros } from '$lib/services/bairrosService';
 import { createCaso } from '$lib/services/casosService';
-import { Status } from '@prisma/client';
+import { Genero, Status } from '@prisma/client';
 
 export async function load() {
     try {
@@ -26,10 +26,11 @@ export const actions = {
         const bairroId = parseInt(data.get('bairro') as string);
         const observacoes = data.get('observacoes') as string;
         const status = data.get('status') as Status;
+        const genero = data.get('genero') as Genero;
 
         // Validação
-        if (!nome) {
-            return fail(400, { error: 'Nome do paciente é obrigatório' });
+        if (!nome || !genero) {
+            return fail(400, { error: 'Nome e Genero do paciente são obrigatórios' });
         }
 
         if (isNaN(bairroId)) {
@@ -43,7 +44,8 @@ export const actions = {
                 bairroId,
                 observacoes: observacoes || null,
                 status: status || Status.ativo,
-                dataNotificacao: new Date()
+                dataNotificacao: new Date(),
+                genero: genero || Genero.masculino
             };
 
             await createCaso(casoData);

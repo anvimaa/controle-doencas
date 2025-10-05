@@ -8,8 +8,9 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Select, SelectContent, SelectItem, SelectTrigger } from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
-	import { Status } from '@prisma/client';
+	import { Genero, Status } from '@prisma/client';
 	import SelectInput from '$lib/components/form/select-input.svelte';
+	import { generosMap, statusMap } from '$lib/constants';
 
 	const { data } = $props();
 	const bairros = data.bairros;
@@ -23,12 +24,6 @@
 			label: b.nome
 		}))
 	);
-
-	let statusMap = [
-		{ value: Status.ativo, label: 'Activo' },
-		{ value: Status.curado, label: 'Curado' },
-		{ value: Status.obito, label: 'Obito' }
-	];
 
 	function handleCancel() {
 		goto('/casos');
@@ -60,9 +55,10 @@
 			<form
 				method="POST"
 				use:enhance={() => {
-					return async ({ result, formData }) => {
+					return async ({ result, formData, update }) => {
 						if (result.type === 'success') {
 							successMessage = 'Caso registrado com sucesso';
+							await update({ reset: true });
 						} else if (result.type === 'failure') {
 							errorMessage = (result.data?.error as string) || 'Erro ao registrar caso';
 						}
@@ -86,6 +82,10 @@
 							placeholder="Estado *"
 							data={statusMap}
 						/>
+					</div>
+
+					<div class="space-y-2">
+						<SelectInput name="genero" placeholder="Genero *" data={generosMap} />
 					</div>
 
 					<div class="space-y-2">

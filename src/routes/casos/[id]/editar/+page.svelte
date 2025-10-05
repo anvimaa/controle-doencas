@@ -10,6 +10,7 @@
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { Status } from '@prisma/client';
 	import SelectInput from '$lib/components/form/select-input.svelte';
+	import { generosMap } from '$lib/constants.js';
 
 	const { data } = $props();
 	const caso = data.caso;
@@ -82,17 +83,6 @@
 					</div>
 
 					<div class="space-y-2">
-						<Label for="telefone">Telefone</Label>
-						<Input
-							id="telefone"
-							name="telefone"
-							type="tel"
-							value={caso?.telefone || ''}
-							placeholder="Digite o telefone do paciente"
-						/>
-					</div>
-
-					<div class="space-y-2">
 						<SelectInput
 							value={caso.bairroId.toString()}
 							name="bairro"
@@ -103,10 +93,30 @@
 
 					<div class="space-y-2">
 						<SelectInput
+							name="genero"
+							value={caso.genero}
+							placeholder="Genero *"
+							data={generosMap}
+						/>
+					</div>
+
+					<div class="space-y-2">
+						<SelectInput
 							name="status"
 							value={caso.status}
 							placeholder="Estado *"
 							data={statusMap}
+						/>
+					</div>
+
+					<div class="space-y-2">
+						<Label for="telefone">Telefone</Label>
+						<Input
+							id="telefone"
+							name="telefone"
+							type="tel"
+							value={caso?.telefone || ''}
+							placeholder="Digite o telefone do paciente"
 						/>
 					</div>
 

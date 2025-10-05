@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { getCasoById, updateCaso } from '$lib/services/casosService';
 import { getBairros } from '$lib/services/bairrosService';
-import { Status } from '@prisma/client';
+import { Genero, Status } from '@prisma/client';
 
 export async function load({ params }) {
     try {
@@ -37,6 +37,7 @@ export const actions = {
         const bairroId = parseInt(data.get('bairro') as string);
         const observacoes = data.get('observacoes') as string;
         const status = data.get('status') as Status;
+        const genero = data.get('genero') as Genero;
 
         // Validação
         if (!nome) {
@@ -53,7 +54,8 @@ export const actions = {
                 telefone: telefone || null,
                 bairroId,
                 observacoes: observacoes || null,
-                status: status || Status.ativo
+                status: status || Status.ativo,
+                genero
             };
 
             await updateCaso(id, casoData);
