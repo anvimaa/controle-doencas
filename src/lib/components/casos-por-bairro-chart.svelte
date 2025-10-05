@@ -22,7 +22,9 @@
 
 	const chartConfig = {
 		total: { label: 'Total', color: 'var(--chart-1)' },
-		curado: { label: 'curado', color: 'var(--chart-2)' }
+		ativo: { label: 'Ativo', color: 'var(--chart-2)' },
+		curado: { label: 'Recuperado', color: 'var(--chart-3)' },
+		obito: { label: 'Obito', color: 'var(--chart-4)' }
 	} satisfies Chart.ChartConfig;
 
 	let context = $state<ChartContextValue>();
@@ -42,7 +44,9 @@
 				axis="x"
 				series={[
 					{ key: 'total', label: 'Total', color: chartConfig.total.color },
-					{ key: 'curado', label: 'Curado', color: chartConfig.curado.color }
+					{ key: 'ativo', label: 'Ativo', color: chartConfig.ativo.color },
+					{ key: 'curado', label: 'Recuperado', color: chartConfig.curado.color },
+					{ key: 'obito', label: 'Obito', color: chartConfig.obito.color }
 				]}
 				x1Scale={scaleBand().paddingInner(0.2)}
 				seriesLayout="group"
@@ -51,7 +55,7 @@
 					bars: {
 						stroke: 'none',
 						strokeWidth: 0,
-						rounded: 'all',
+						rounded: 'none',
 						// use the height of the chart to animate the bars
 						initialY: context?.height,
 						initialHeight: 0,

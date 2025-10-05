@@ -106,7 +106,7 @@
 		<p class="text-muted-foreground">Exporte dados em formatos Excel e PDF</p>
 	</div>
 
-	<Tabs defaultValue="casos" class="w-full">
+	<Tabs class="w-full" value="casos">
 		<TabsList class="grid w-full grid-cols-3">
 			<TabsTrigger value="casos">Casos</TabsTrigger>
 			<TabsTrigger value="bairros">Bairros</TabsTrigger>

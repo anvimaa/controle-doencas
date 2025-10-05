@@ -59,7 +59,7 @@ export const actions = {
             await updateCaso(id, casoData);
 
             // Redirecionar para a lista de casos após atualização
-            throw redirect(303, '/casos');
+            return { success: true }
         } catch (error) {
             console.error('Erro ao atualizar caso:', error);
             return fail(500, { error: 'Erro ao atualizar caso' });

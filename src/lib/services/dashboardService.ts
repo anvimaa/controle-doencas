@@ -8,7 +8,7 @@ export interface DashboardData {
     casosAtivos: number;
     casosCurados: number;
     casosObitos: number;
-    casosHoje: number;
+    totalContacto: number;
     contactosMonitoramento: number;
     contactosConfirmados: number;
     contactosDescartados: number;
@@ -19,11 +19,18 @@ export interface DashboardData {
         obito: number;
         total: number;
     }[];
+    hoje: {
+        ativo: number;
+        curado: number;
+        obito: number;
+        total: number;
+    }
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
     // Contagens de casos
     const totalCasos = await prisma.caso.count();
+    const totalContacto = await prisma.contacto.count();
     const casosAtivos = await prisma.caso.count({ where: { status: Status.ativo } });
     const casosCurados = await prisma.caso.count({ where: { status: Status.curado } });
     const casosObitos = await prisma.caso.count({ where: { status: Status.obito } });
@@ -31,11 +38,38 @@ export async function getDashboardData(): Promise<DashboardData> {
     // Casos de hoje
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
-    const casosHoje = await prisma.caso.count({
+    const hojeTotal = await prisma.caso.count({
         where: {
             dataNotificacao: {
                 gte: hoje
             }
+        }
+    });
+
+    const hojeAtivo = await prisma.caso.count({
+        where: {
+            dataNotificacao: {
+                gte: hoje
+            },
+            status: Status.ativo
+        }
+    });
+
+    const hojeCurado = await prisma.caso.count({
+        where: {
+            dataNotificacao: {
+                gte: hoje
+            },
+            status: Status.curado
+        }
+    });
+
+    const hojeObito = await prisma.caso.count({
+        where: {
+            dataNotificacao: {
+                gte: hoje
+            },
+            status: Status.obito
         }
     });
 
@@ -79,10 +113,16 @@ export async function getDashboardData(): Promise<DashboardData> {
 
     return {
         totalCasos,
+        totalContacto,
         casosAtivos,
         casosCurados,
         casosObitos,
-        casosHoje,
+        hoje: {
+            total: hojeTotal,
+            ativo: hojeAtivo,
+            curado: hojeCurado,
+            obito: hojeObito
+        },
         contactosMonitoramento,
         contactosConfirmados,
         contactosDescartados,

@@ -8,67 +8,66 @@
 	const { data } = $props();
 	const dashboardData = data.dashboardData;
 	const casosPorBairro = data.casosPorBairro;
+
+	let statusData = [
+		{ label: 'Total de Casos', value: dashboardData?.totalCasos, color: '' },
+		{ label: 'Casos Activos', value: dashboardData?.casosAtivos, color: 'text-blue-600' },
+		{ label: 'Casos Recuperados', value: dashboardData?.casosCurados, color: 'text-green-600' },
+		{ label: 'Óbitos', value: dashboardData?.casosObitos, color: 'text-red-600' }
+	];
+
+	let status24h = [
+		{ label: 'Activos', value: dashboardData?.hoje.ativo, color: 'text-blue-600' },
+		{ label: 'Recuperados', value: dashboardData?.hoje.curado, color: 'text-green-600' },
+		{ label: 'Óbitos', value: dashboardData?.hoje.obito, color: 'text-red-600' }
+	];
 </script>
 
 <div class="space-y-6">
 	<div class="flex items-center justify-between">
-		<h1 class="text-3xl font-bold">Dashboard de Vigilância Epidemiológica</h1>
+		<h1 class="text-3xl font-bold uppercase">Vigilância Epidemiológica (Cólera)</h1>
 	</div>
 
 	{#if dashboardData}
 		<!-- Resumo dos casos -->
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-			<Card>
-				<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle class="text-sm font-medium">Total de Casos</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div class="text-2xl font-bold">{dashboardData.totalCasos}</div>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle class="text-sm font-medium">Casos Ativos</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div class="text-2xl font-bold text-blue-600">{dashboardData.casosAtivos}</div>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle class="text-sm font-medium">Casos Curados</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div class="text-2xl font-bold text-green-600">{dashboardData.casosCurados}</div>
-				</CardContent>
-			</Card>
-
-			<Card>
-				<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<CardTitle class="text-sm font-medium">Óbitos</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<div class="text-2xl font-bold text-red-600">{dashboardData.casosObitos}</div>
-				</CardContent>
-			</Card>
+			{#each statusData as status}
+				<Card>
+					<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+						<CardTitle class="text-sm font-medium">{status.label}</CardTitle>
+					</CardHeader>
+					<CardContent>
+						<div class="text-2xl font-bold {status.color}">{status.value}</div>
+					</CardContent>
+				</Card>
+			{/each}
 		</div>
 
 		<!-- Estatísticas adicionais -->
 		<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 			<Card>
 				<CardHeader>
-					<CardTitle>Casos Registrados Hoje</CardTitle>
+					<CardTitle>Últimas 24h: {dashboardData.hoje.total} casos</CardTitle>
 				</CardHeader>
 				<CardContent>
-					<div class="text-3xl font-bold">{dashboardData.casosHoje}</div>
-				</CardContent>
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+						{#each status24h as status}
+							<Card>
+								<CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+									<CardTitle class="text-sm font-medium">{status.label}</CardTitle>
+								</CardHeader>
+								<CardContent>
+									<div class="text-2xl font-bold {status.color}">{status.value}</div>
+								</CardContent>
+							</Card>
+						{/each}
+					</div></CardContent
+				>
 			</Card>
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Contactos</CardTitle>
+					<CardTitle>Total de Contactos {dashboardData.totalContacto}</CardTitle>
 				</CardHeader>
 				<CardContent class="space-y-2">
 					<div class="flex justify-between">

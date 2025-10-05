@@ -43,7 +43,7 @@ export async function createCaso(caso: Omit<Caso, 'id'>) {
 export async function updateCaso(id: number, caso: Partial<Caso>) {
     return await prisma.caso.update({
         where: { id },
-        data: caso,
+        data: { ...caso, dataNotificacao: new Date() },
         include: {
             bairro: true
         }

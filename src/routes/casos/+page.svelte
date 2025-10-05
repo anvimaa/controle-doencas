@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { Card, CardContent, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
 	import {
@@ -122,7 +121,7 @@
 													if (result.type === 'success') {
 														successMessage = 'Caso excluído com sucesso';
 														// Recarregar a página para atualizar a lista
-														window.location.reload();
+														await invalidateAll();
 													} else if (result.type === 'failure') {
 														errorMessage = (result.data?.error as string) || 'Erro ao excluir caso';
 													}

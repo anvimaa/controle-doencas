@@ -9,12 +9,27 @@
 	import { Select, SelectContent, SelectItem, SelectTrigger } from '$lib/components/ui/select';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { Status } from '@prisma/client';
+	import SelectInput from '$lib/components/form/select-input.svelte';
 
 	const { data } = $props();
 	const caso = data.caso;
 	const bairros = data.bairros;
 
+	let bairrosMap = $derived(
+		bairros.map((b) => ({
+			value: b.id.toString(),
+			label: b.nome
+		}))
+	);
+
+	let statusMap = [
+		{ value: Status.ativo, label: 'Activo' },
+		{ value: Status.curado, label: 'Curado' },
+		{ value: Status.obito, label: 'Obito' }
+	];
+
 	let errorMessage = $state('');
+	let successMessage = $state('');
 
 	function handleCancel() {
 		goto('/casos');
@@ -36,13 +51,18 @@
 					{errorMessage}
 				</div>
 			{/if}
+			{#if successMessage}
+				<div class="rounded border border-green-400 bg-green-100 px-4 py-3 text-green-700">
+					{successMessage}
+				</div>
+			{/if}
 
 			<form
 				method="POST"
 				use:enhance={() => {
 					return async ({ result }) => {
 						if (result.type === 'success') {
-							goto('/casos');
+							successMessage = 'Caso alterado com sucesso';
 						} else if (result.type === 'failure') {
 							errorMessage = (result.data?.error as string) || 'Erro ao atualizar caso';
 						}
@@ -73,27 +93,21 @@
 					</div>
 
 					<div class="space-y-2">
-						<Label for="bairro">Bairro *</Label>
-						<Select name="bairro" value={caso?.bairroId.toString() || ''} required type="single">
-							<SelectTrigger>Selecione um bairro</SelectTrigger>
-							<SelectContent>
-								{#each bairros as bairro}
-									<SelectItem value={bairro.id.toString()}>{bairro.nome}</SelectItem>
-								{/each}
-							</SelectContent>
-						</Select>
+						<SelectInput
+							value={caso.bairroId.toString()}
+							name="bairro"
+							placeholder="Bairro *"
+							data={bairrosMap}
+						/>
 					</div>
 
 					<div class="space-y-2">
-						<Label for="status">Status</Label>
-						<Select name="status" value={caso?.status || ''} type="single">
-							<SelectTrigger>Selecione o status</SelectTrigger>
-							<SelectContent>
-								<SelectItem value={Status.ativo}>Ativo</SelectItem>
-								<SelectItem value={Status.curado}>Curado</SelectItem>
-								<SelectItem value={Status.obito}>Óbito</SelectItem>
-							</SelectContent>
-						</Select>
+						<SelectInput
+							name="status"
+							value={caso.status}
+							placeholder="Estado *"
+							data={statusMap}
+						/>
 					</div>
 
 					<div class="space-y-2">
